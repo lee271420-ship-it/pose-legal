@@ -166,9 +166,9 @@ function renderOverview(){
   $("overview-kpis").innerHTML =
     kpi("打开",fmt(opens),"埋点去重")+
     kpi("同意协议",fmt(consent),opens?`${pct(consent/opens)} of 打开`:"")+
-    kpi("完成引导",fmt(complete),consent>0?`${pct(complete/consent)} of 同意`:"同意事件缺失")+
+    kpi("完成引导",fmt(complete),consent>0&&complete<=consent?`${pct(complete/consent)} of 同意`:"—")+
     kpi("付费墙打开",fmt(paywallUsers),`人数 · 人次 ${fmt(a.paywall.opened)}`)+
-    kpi("支付成功",fmt(success),clicked?`${pct(success/clicked)} of 点击`:"");
+    kpi("支付成功",fmt(success),clicked>0&&success<=clicked?`${pct(success/clicked)} of 点击`:"—");
 
   const rows=[]; let prev=opens;
   rows.push(["首次打开",opens,"—","100.0%","—"]);
@@ -176,9 +176,11 @@ function renderOverview(){
   STAGES.forEach((s,i)=>{
     if(s[0]==="app_open") return;
     if(i>last+1) return;
-    const users=a.stages[s[0]]||0, step=prev>0?users/prev:0, cum=downloads>0?users/downloads:0;
+    const users=a.stages[s[0]]||0;
+    const step = prev>0 && users<=prev ? users/prev : 0;
+    const cum = opens>0 ? users/opens : 0;
     rows.push([s[1],users,step?pct(step):"—",pct(cum),(prev-users)>0?`−${fmt(prev-users)}`:"—"]);
-    prev=users;
+    prev=Math.max(prev,users);
   });
   table($("funnel-table"),[{label:"步骤"},{label:"人数",num:true},{label:"步转化",num:true},{label:"累计",num:true},{label:"流失",num:true}],rows);
 
