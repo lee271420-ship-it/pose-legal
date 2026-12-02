@@ -164,17 +164,14 @@ function renderOverview(){
   const clicked = a.stages.purchase_click||0;
 
   $("overview-kpis").innerHTML =
-    kpi("App Store 下载",fmt(downloads),"该区间下载")+
-    kpi("有埋点打开",fmt(opens),downloads?`${pct(opens/downloads)} of 下载`:"")+
+    kpi("打开",fmt(opens),"埋点去重")+
     kpi("同意协议",fmt(consent),opens?`${pct(consent/opens)} of 打开`:"")+
     kpi("完成引导",fmt(complete),consent>0?`${pct(complete/consent)} of 同意`:"同意事件缺失")+
     kpi("付费墙打开",fmt(paywallUsers),`人数 · 人次 ${fmt(a.paywall.opened)}`)+
     kpi("支付成功",fmt(success),clicked?`${pct(success/clicked)} of 点击`:"");
 
   const rows=[]; let prev=opens;
-  rows.push(["App Store 下载",downloads,"—","100.0%","—"]);
-  rows.push(["首次打开（有埋点）",opens,downloads?pct(opens/downloads):"—",downloads?pct(opens/downloads):"—",
-    downloads>opens?`−${fmt(downloads-opens)}`:"—"]);
+  rows.push(["首次打开",opens,"—","100.0%","—"]);
   let last=0; STAGES.forEach((s,i)=>{ if((a.stages[s[0]]||0)>0) last=i; });
   STAGES.forEach((s,i)=>{
     if(s[0]==="app_open") return;
@@ -191,10 +188,10 @@ function renderOverview(){
     const st = {};
     for(const r of (DATA.daily.funnel||[])) if(r.day===day) st[r.milestone]=r.users;
     const pw = (DATA.daily.paywall||[]).find(r=>r.day===day)||{opened:0,closed:0,clicked:0,succeeded:0};
-    return [day,downloadMap.get(day)||0,dayMap.get(day)||0,st.consent_accept||0,st.onboarding_complete||0,st.paywall_open||0,pw.opened,pw.succeeded];
+    return [day,dayMap.get(day)||0,st.consent_accept||0,st.onboarding_complete||0,st.paywall_open||0,pw.opened,pw.succeeded];
   });
   table($("daily-table"),[
-    {label:"日期"},{label:"下载",num:true},{label:"打开",num:true},{label:"同意",num:true},
+    {label:"日期"},{label:"打开",num:true},{label:"同意",num:true},
     {label:"完成引导",num:true},{label:"付费墙(人)",num:true},{label:"付费墙(次)",num:true},{label:"支付成功",num:true}
   ],rowsDaily);
 }
@@ -307,7 +304,7 @@ async function boot(){
     RANGE.to = DATA.range?.to || "";
     $("from").value = RANGE.from;
     $("to").value = RANGE.to;
-    $("funnel-note").textContent = "下载来自 App Store（聚合）；首次打开只统计带埋点的版本 · 人数按安装去重，跨天相加为“人日”";
+    $("funnel-note").textContent = "只统计带埋点的真实用户；人数按安装去重，跨天相加为“人日”";
     show("overview");
   }catch(e){
     $("meta").textContent = "数据还没生成，请等 GitHub Action 跑完";
